@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0" />
+        <title>Jessibuca Mosaic Standalone Demo</title>
+        <script src="./jessibuca-mosaic-plugin.js"></script>
+        <script src="./jessibuca.js"></script>
+        <style>
+            :root {
+                --primary-color: #38bdf8;
+                --bg-dark: #0f172a;
+                --panel-bg: #1e293b;
+                --text-main: #f1f5f9;
+                --text-muted: #94a3b8;
+                --danger: #ef4444;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                background-color: var(--bg-dark);
+                color: var(--text-main);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+            }
+
+            .root {
+                width: 100%;
+                max-width: 1400px;
+                padding: 2rem;
+            }
+
+            .container-shell {
+                background: var(--panel-bg);
+                border-radius: 8px;
+                overflow: hidden;
+                box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.5);
+                border: 1px solid #334155;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .content-wrapper {
+                display: flex;
+                width: 100%;
+            }
+
+            .video-container {
+                flex: 1;
+                background: #000;
+            }
+
+            .mosaic-editor {
+                flex: 1;
+                padding: 1rem;
+                border-left: 1px solid #334155;
+            }
+
+            .mosaic-grid {
+                position: relative;
+                width: 100%;
+                aspect-ratio: 16 / 9;
+                margin-bottom: 1rem;
+                background-color: #334155;
+                border: 1px solid #334155;
+            }
+
+            .mosaic-cell {
+                position: absolute;
+                background-color: transparent;
+                cursor: crosshair;
+                transition: all 0.1s;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                box-sizing: border-box;
+            }
+
+            .mosaic-cell:hover {
+                background-color: rgba(56, 189, 248, 0.3);
+            }
+
+            .mosaic-cell.active {
+                background-color: var(--primary-color);
+                opacity: 0.6;
+            }
+
+            .editor-controls {
+                display: flex;
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .editor-btn {
+                flex: 1;
+                padding: 0.5rem;
+                border-radius: 4px;
+                border: 1px solid #334155;
+                background: transparent;
+                color: var(--text-main);
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+
+            .editor-btn:hover {
+                background-color: #334155;
+            }
+
+            .editor-btn.active {
+                background-color: var(--primary-color);
+                color: #000;
+            }
+
+            .divider {
+                width: 1px;
+                height: 20px;
+                background: #334155;
+                margin: 0 8px;
+            }
+
+            .mosaic-hint {
+                font-size: 14px;
+                color: var(--text-muted);
+                text-align: center;
+                margin-bottom: 1rem;
+            }
+
+            .selection-rect {
+                position: absolute;
+                border: 2px solid var(--primary-color);
+                background-color: rgba(56, 189, 248, 0.2);
+                pointer-events: none;
+                box-sizing: border-box;
+                display: none;
+                z-index: 1000;
+            }
+
+            .mosaic-grid {
+                position: relative;
+            }
+
+            .header {
+                padding: 1rem 1.5rem;
+                background: rgba(15, 23, 42, 0.5);
+                border-bottom: 1px solid #334155;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .header h1 {
+                margin: 0;
+                font-size: 1.25rem;
+                color: var(--primary-color);
+            }
+
+            #container {
+                background: #000;
+                width: 100%;
+                aspect-ratio: 16 / 9;
+            }
+
+            .controls-panel {
+                padding: 1rem;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+
+            @media (max-width: 768px) {
+                .controls-panel {
+                    grid-template-columns: 1fr;
+                }
+                .content-wrapper {
+                    flex-direction: column;
+                }
+                .mosaic-editor {
+                    border-left: none;
+                    border-top: 1px solid #334155;
+                }
+            }
+
+            .input-group {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .input-group label {
+                font-size: 0.875rem;
+                font-weight: 500;
+                color: var(--text-muted);
+            }
+
+            .input-group input {
+                background: var(--bg-dark);
+                border: 1px solid #334155;
+                padding: 0.625rem;
+                border-radius: 6px;
+                color: var(--text-main);
+                font-size: 0.875rem;
+                outline: none;
+                transition: border-color 0.2s;
+            }
+
+            .input-group input:focus {
+                border-color: var(--primary-color);
+            }
+
+            .actions {
+                grid-column: 1 / -1;
+                display: flex;
+                gap: 1rem;
+                align-items: flex-end;
+                border-top: 1px solid #334155;
+                padding-top: 1.5rem;
+                margin-top: 0.5rem;
+            }
+
+            button {
+                padding: 0.625rem 1.25rem;
+                border-radius: 6px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s;
+                border: none;
+                font-size: 0.875rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+            }
+
+            .btn-primary {
+                background-color: var(--primary-color);
+                color: #000;
+            }
+
+            .btn-primary:hover {
+                opacity: 0.9;
+                transform: translateY(-1px);
+            }
+
+            .btn-danger {
+                background-color: var(--danger);
+                color: white;
+            }
+
+            .btn-outline {
+                background: transparent;
+                border: 1px solid #334155;
+                color: var(--text-main);
+            }
+
+            .btn-outline:hover {
+                background: #334155;
+            }
+
+            .status-bar {
+                padding: 0.75rem 1.5rem;
+                background: rgba(15, 23, 42, 0.3);
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                border-top: 1px solid #334155;
+                display: flex;
+                justify-content: space-between;
+            }
+
+            .error {
+                color: var(--danger);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="root">
+            <div class="container-shell">
+                <div class="header">
+                    <h1>Jessibuca Mosaic Demo</h1>
+                    <div
+                        id="performance-btn"
+                        style="font-size: 0.75rem; color: var(--text-muted)">
+                        CPU: --
+                    </div>
+                </div>
+
+                <div class="content-wrapper">
+                    <div class="video-container">
+                        <div id="container"></div>
+                    </div>
+                    <div class="mosaic-editor">
+                        <h3>Mosaic Settings</h3>
+                        <div class="editor-controls">
+                            <button
+                                class="editor-btn active"
+                                data-tool="draw">
+                                Brush
+                            </button>
+                            <button
+                                class="editor-btn"
+                                data-tool="erase">
+                                Eraser
+                            </button>
+                            <div class="divider"></div>
+                            <button
+                                class="editor-btn"
+                                data-tool="fill">
+                                Fill All
+                            </button>
+                            <button
+                                class="editor-btn"
+                                data-tool="clear">
+                                Clear All
+                            </button>
+                        </div>
+                        <div
+                            class="mosaic-grid"
+                            id="mosaicGrid">
+                            <div
+                                class="selection-rect"
+                                id="selectionRect"></div>
+                        </div>
+                        <div class="mosaic-hint">
+                            <span id="toolHint">Current Tool: Brush</span>
+                        </div>
+                        <div class="actions" style="justify-content: flex-end; align-items: center; gap: 15px;">
+                            <span id="mosaic-status" style="font-size: 14px; color: var(--text-muted);"></span>
+                            <button
+                                id="saveMosaic"
+                                class="btn-primary"
+                                style="background-color: #10b981; color: white;">
+                                Save Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls-panel">
+                    <div
+                        class="input-group"
+                        style="grid-column: 1 / -1">
+                        <label>Server URL (e.g. https://www.mettaxiot.com)</label>
+                        <input
+                            id="serverUrl"
+                            type="text"
+                            placeholder="Enter server URL..."
+                            value="" />
+                    </div>
+
+                    <div
+                        class="input-group"
+                        style="grid-column: 1 / -1">
+                        <label>Access Token</label>
+                        <input
+                            id="token"
+                            type="text"
+                            placeholder="Paste Token..."
+                            value="" />
+                    </div>
+
+                    <div class="input-group">
+                        <label>Device ID</label>
+                        <input
+                            id="deviceId"
+                            type="text"
+                            placeholder="Enter device ID..."
+                            value="" />
+                    </div>
+
+                    <div class="input-group">
+                        <label>Channel ID</label>
+                        <input
+                            id="channelId"
+                            type="number"
+                            value="1"
+                            min="1"
+                            max="32" />
+                    </div>
+
+                </div>
+
+                <div class="status-bar" style="align-items: center; display: flex; gap: 15px;">
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <button id="play" class="btn-primary" style="padding: 0.4rem 1rem;">Play Video</button>
+                        <button id="pause" class="btn-danger" style="display: none; padding: 0.4rem 1rem;">Stop Video</button>
+                        <span id="status">Ready</span>
+                    </div>
+                    <span id="video-info" style="margin-left: auto;"></span>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            var $player = document.getElementById('play');
+            var $pause = document.getElementById('pause');
+            var $serverUrl = document.getElementById('serverUrl');
+            var $token = document.getElementById('token');
+            var $deviceId = document.getElementById('deviceId');
+            var $channelId = document.getElementById('channelId');
+            var $container = document.getElementById('container');
+            var $status = document.getElementById('status');
+            var $videoInfo = document.getElementById('video-info');
+            var $perf = document.getElementById('performance-btn');
+            var $mosaicGrid = document.getElementById('mosaicGrid');
+            var $editorControls = document.querySelectorAll('.editor-controls .editor-btn');
+            var $toolHint = document.getElementById('toolHint');
+            var $selectionRect = document.getElementById('selectionRect');
+            var $saveMosaic = document.getElementById('saveMosaic');
+            var $mosaicStatus = document.getElementById('mosaic-status');
+
+            var jessibuca = null;
+            var mosaicData = [];
+            var allChannelMosaicData = {};
+            var isMosaicEnabled = true;
+            var currentTool = 'draw';
+            var gridCells = [];
+            var isDrawing = false;
+            var startX = 0;
+            var startY = 0;
+            var currentX = 0;
+            var currentY = 0;
+            var selectionRect = null;
+            var gridColumns = 64;
+            var gridRows = 36;
+            var gridSize = 8;
+            var isVideoReady = false;
+
+            function setStatus(msg, isError = false) {
+                if (!$status) return;
+                $status.innerText = msg;
+                $status.className = isError ? 'error' : '';
+            }
+
+            function setMosaicStatus(msg, isError = false) {
+                if (!$mosaicStatus) return;
+                $mosaicStatus.innerText = msg;
+                $mosaicStatus.style.color = isError ? 'var(--danger)' : 'var(--text-muted)';
+            }
+
+            function getBaseUrl() {
+                let url = $serverUrl.value.trim();
+                if (!url) return '/gps'; 
+
+                if (!url.endsWith('/gps')) {
+                    url = url.endsWith('/') ? url + 'gps' : url + '/gps';
+                }
+                return url;
+            }
+
+            function initMosaicGrid() {
+                const selectionRect = $selectionRect;
+
+                $mosaicGrid.innerHTML = '';
+                gridCells = [];
+
+                for (let row = 0; row < gridRows; row++) {
+                    for (let col = 0; col < gridColumns; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'mosaic-cell';
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        cell.style.left = (col * 100 / gridColumns) + '%';
+                        cell.style.top = (row * 100 / gridRows) + '%';
+                        cell.style.width = (100 / gridColumns) + '%';
+                        cell.style.height = (100 / gridRows) + '%';
+
+                        $mosaicGrid.appendChild(cell);
+                        gridCells.push(cell);
+                    }
+                }
+
+                if (selectionRect) {
+                    $mosaicGrid.appendChild(selectionRect);
+                }
+
+                $mosaicGrid.addEventListener('mousedown', startDrawing);
+                $mosaicGrid.addEventListener('mousemove', draw);
+                $mosaicGrid.addEventListener('mouseup', stopDrawing);
+                $mosaicGrid.addEventListener('mouseleave', stopDrawing);
+            }
+
+            function getLogicalPoint(event, rect) {
+                const logicalWidth = gridColumns * gridSize;
+                const logicalHeight = gridRows * gridSize;
+                const scaleX = logicalWidth / rect.width;
+                const scaleY = logicalHeight / rect.height;
+                return {
+                    x: (event.clientX - rect.left) * scaleX,
+                    y: (event.clientY - rect.top) * scaleY
+                };
+            }
+
+            function updateSelectionRectDisplay() {
+                const w = gridColumns * gridSize;
+                const h = gridRows * gridSize;
+                $selectionRect.style.display = 'block';
+                $selectionRect.style.left = (selectionRect.left / w * 100) + '%';
+                $selectionRect.style.top = (selectionRect.top / h * 100) + '%';
+                $selectionRect.style.width = (selectionRect.width / w * 100) + '%';
+                $selectionRect.style.height = (selectionRect.height / h * 100) + '%';
+            }
+
+            function startDrawing(event) {
+                isDrawing = true;
+                const rect = $mosaicGrid.getBoundingClientRect();
+                const point = getLogicalPoint(event, rect);
+                startX = point.x;
+                startY = point.y;
+                currentX = startX;
+                currentY = startY;
+                selectionRect = {
+                    left: startX,
+                    top: startY,
+                    width: 0,
+                    height: 0
+                };
+
+                updateSelectionRectDisplay();
+            }
+
+            function draw(event) {
+                if (!isDrawing) return;
+
+                const rect = $mosaicGrid.getBoundingClientRect();
+                const point = getLogicalPoint(event, rect);
+                currentX = point.x;
+                currentY = point.y;
+
+                selectionRect = {
+                    left: Math.min(startX, currentX),
+                    top: Math.min(startY, currentY),
+                    width: Math.abs(currentX - startX),
+                    height: Math.abs(currentY - startY)
+                };
+
+                updateSelectionRectDisplay();
+            }
+
+            function stopDrawing() {
+                if (isDrawing && selectionRect) {
+                    const startGridX = Math.floor(selectionRect.left / gridSize) * gridSize;
+                    const startGridY = Math.floor(selectionRect.top / gridSize) * gridSize;
+                    const endGridX = Math.ceil((selectionRect.left + selectionRect.width) / gridSize) * gridSize;
+                    const endGridY = Math.ceil((selectionRect.top + selectionRect.height) / gridSize) * gridSize;
+
+                    if (currentTool === 'draw') {
+                        for (let x = startGridX; x < endGridX; x += gridSize) {
+                            for (let y = startGridY; y < endGridY; y += gridSize) {
+                                const col = x / gridSize;
+                                const row = y / gridSize;
+                                const existingIndex = mosaicData.findIndex((item) => item.x === x && item.y === y);
+                                if (existingIndex === -1) {
+                                    mosaicData.push({ x, y, type: 'brush' });
+                                }
+                            }
+                        }
+                    } else if (currentTool === 'erase') {
+                        mosaicData = mosaicData.filter((item) => {
+                            return !(item.x >= startGridX && item.x < endGridX && item.y >= startGridY && item.y < endGridY);
+                        });
+                    }
+
+                    updateGridDisplay();
+
+                    if (isMosaicEnabled && jessibuca) {
+                        applyMosaicToVideo();
+                    }
+                }
+
+                $selectionRect.style.display = 'none';
+
+                isDrawing = false;
+                selectionRect = null;
+            }
+
+            function updateGridDisplay() {
+                gridCells.forEach((cell, index) => {
+                    const row = Math.floor(index / gridColumns);
+                    const col = index % gridColumns;
+                    const x = col * gridSize;
+                    const y = row * gridSize;
+
+                    const existingIndex = mosaicData.findIndex((item) => item.x === x && item.y === y);
+                    if (existingIndex !== -1) {
+                        cell.classList.add('active');
+                    } else {
+                        cell.classList.remove('active');
+                    }
+                });
+            }
+
+            var isVideoReady = false;
+
+            function applyMosaicToVideo() {
+                if (!isVideoReady) return; 
+
+                const bytes = mosaicDataToBytes(mosaicData);
+                if (jessibuca && jessibuca.setMosaic) {
+                    jessibuca.setMosaic(bytes);
+                } else {
+                    console.log('setMosaic not available');
+                }
+            }
+
+            function mosaicDataToBytes(data) {
+                const bytes = new Uint8Array(288);
+                data.forEach((item) => {
+                    const col = Math.round(item.x / gridSize);
+                    const row = Math.round(item.y / gridSize);
+                    const cellIndex = row * gridColumns + col;
+                    if (cellIndex < gridColumns * gridRows) {
+                        const byteIndex = Math.floor(cellIndex / 8);
+                        const bitShift = 7 - (cellIndex % 8);
+                        bytes[byteIndex] |= 1 << bitShift;
+                    }
+                });
+                return bytes;
+            }
+
+            function bytesToMosaicData(bytes) {
+                const result = [];
+                for (let i = 0; i < bytes.length; i++) {
+                    const byte = bytes[i];
+                    for (let bit = 0; bit < 8; bit++) {
+                        if ((byte >> (7 - bit)) & 1) {
+                            const cellIndex = i * 8 + bit;
+                            const row = Math.floor(cellIndex / gridColumns);
+                            const col = cellIndex % gridColumns;
+                            result.push({
+                                x: col * gridSize,
+                                y: row * gridSize,
+                                type: 'brush'
+                            });
+                        }
+                    }
+                }
+                return result;
+            }
+
+            function initPlayer() {
+                if (jessibuca) {
+                    jessibuca.destroy();
+                }
+
+                jessibuca = new Jessibuca({
+                    container: $container,
+                    videoBuffer: 0.2,
+                    isResize: false,
+                    loadingText: 'Loading video...',
+                    debug: false,
+                    showBandwidth: true,
+                    operateBtns: {
+                        fullscreen: true,
+                        screenshot: true,
+                        play: true,
+                        audio: true
+                    },
+                    forceNoOffscreen: true,
+                    isNotMute: false
+                });
+
+                if (window.initJessibucaMosaic) {
+                    window.initJessibucaMosaic(jessibuca);
+                }
+
+                const mediaFixInterval = setInterval(() => {
+                    if (jessibuca && !jessibuca.$videoElement) {
+                        const mediaEl = $container.querySelector('video') || $container.querySelector('canvas');
+                        if (mediaEl) jessibuca.$videoElement = mediaEl;
+                    }
+                }, 100);
+
+                if (jessibuca.destroy && !jessibuca._mediaFixIntervalBound) {
+                    const originalDestroy = jessibuca.destroy;
+                    jessibuca.destroy = function() {
+                        clearInterval(mediaFixInterval);
+                        originalDestroy.apply(this, arguments);
+                    };
+                    jessibuca._mediaFixIntervalBound = true;
+                }
+
+                jessibuca.on('performance', function (p) {
+                    $perf.innerText = 'Quality: ' + (p === 2 ? 'High' : p === 1 ? 'Medium' : 'Low');
+                });
+
+                jessibuca.on('videoInfo', function (info) {
+                    console.log(info)
+                    $videoInfo.innerText = info.width + 'x' + info.height + ' | ' + info.encType ;
+                });
+
+                jessibuca.on('error', function (error) {
+                    console.error('Jessibuca error:', error);
+                    setStatus('Player error: ' + error, true);
+                });
+
+                jessibuca.on('loading', function (isLoading) {
+                    if (isLoading) {
+                        isVideoReady = false;
+                        if (jessibuca && jessibuca.setMosaic) jessibuca.setMosaic(null);
+                    } else {
+                        isVideoReady = true;
+                        if (isMosaicEnabled && mosaicData && mosaicData.length > 0) {
+                            applyMosaicToVideo();
+                        }
+                    }
+                });
+
+                jessibuca.on('start', function() {
+                    isVideoReady = true;
+                    if (isMosaicEnabled && mosaicData && mosaicData.length > 0) {
+                        applyMosaicToVideo();
+                    }
+                });
+
+                jessibuca.on('pause', function() {
+                    isVideoReady = false;
+                    if (jessibuca && jessibuca.setMosaic) jessibuca.setMosaic(null);
+                });
+
+                jessibuca.on('play', function () {
+                });
+            }
+
+            initMosaicGrid();
+
+            initPlayer();
+
+            $editorControls.forEach((btn) => {
+                btn.addEventListener('click', function () {
+                    $editorControls.forEach((b) => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTool = this.dataset.tool;
+
+                    const toolNames = {
+                        draw: 'Brush',
+                        erase: 'Eraser',
+                        fill: 'Fill All',
+                        clear: 'Clear All'
+                    };
+                    $toolHint.innerText = 'Current Tool: ' + toolNames[currentTool];
+
+                    if (currentTool === 'fill') {
+                        fillMosaic();
+                        setTimeout(() => {
+                            $editorControls[0].click();
+                        }, 500);
+                    }
+
+                    if (currentTool === 'clear') {
+                        clearMosaic();
+                        setTimeout(() => {
+                            $editorControls[0].click();
+                        }, 500);
+                    }
+                });
+            });
+
+            function fillMosaic() {
+                mosaicData = [];
+                for (let x = 0; x < gridColumns * gridSize; x += gridSize) {
+                    for (let y = 0; y < gridRows * gridSize; y += gridSize) {
+                        mosaicData.push({ x, y, type: 'brush' });
+                    }
+                }
+                updateGridDisplay();
+                if (isMosaicEnabled && jessibuca) {
+                    applyMosaicToVideo();
+                }
+            }
+
+            function clearMosaic() {
+                mosaicData = [];
+                updateGridDisplay();
+                if (isMosaicEnabled && jessibuca) {
+                    applyMosaicToVideo();
+                }
+            }
+
+            async function fetchStream() {
+                const token = $token.value.trim();
+                const deviceId = $deviceId.value.trim();
+                const channelId = parseInt($channelId.value);
+                const baseUrl = getBaseUrl();
+
+                if (!token || !deviceId) {
+                    setStatus('Error: Please provide Token and Device ID', true);
+                    return null;
+                }
+
+                setStatus('Fetching stream URL...');
+                try {
+                    const response = await fetch(`${baseUrl}/v2/openapi/video/live`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: token
+                        },
+                        body: JSON.stringify({
+                            deviceId: deviceId,
+                            channelId: channelId,
+                            bitstreamType: 0
+                            // nodeValue: channelId
+                        })
+                    });
+
+                    const res = await response.json();
+                    console.log(res, '111');
+                    if (res.code === 0 && res.data) {
+                        console.log('111');
+                        return res.data;
+                    } else {
+                        setStatus('Fetch failed: ' + (res.msg || 'Device offline'), true);
+                        return null;
+                    }
+                } catch (e) {
+                    setStatus('Request failed: Cannot connect to server', true);
+                    return null;
+                }
+            }
+
+            async function fetchMosaic() {
+                const token = $token.value.trim();
+                const deviceId = $deviceId.value.trim();
+                const channelId = parseInt($channelId.value);
+                const baseUrl = getBaseUrl();
+
+                try {
+                    const response = await fetch(`${baseUrl}/v2/openapi/device/expand/info`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: token
+                        },
+                        body: JSON.stringify({ deviceId: deviceId })
+                    });
+
+                    const res = await response.json();
+                    const data = (res.data && res.data.data) || res.data || res;
+
+                    if (data && data.channelMosaic) {
+                        const rawData = data.channelMosaic;
+                        let aggregatedData;
+                        if (typeof rawData === 'string') {
+                            const binaryString = atob(rawData);
+                            aggregatedData = new Uint8Array(binaryString.length);
+                            for (let i = 0; i < binaryString.length; i++) {
+                                aggregatedData[i] = binaryString.charCodeAt(i);
+                            }
+                        } else if (Array.isArray(rawData)) {
+                            aggregatedData = new Uint8Array(rawData);
+                        }
+
+                        if (aggregatedData && aggregatedData.length > 0) {
+                            allChannelMosaicData = {};
+                            const count = aggregatedData[0];
+                            const singleChannelLength = 288;
+                            let offset = 1;
+
+                            for (let i = 0; i < count; i++) {
+                                if (offset + 1 + singleChannelLength > aggregatedData.length) break;
+                                const cid = aggregatedData[offset];
+                                const mosaicBytes = aggregatedData.slice(offset + 1, offset + 1 + singleChannelLength);
+                                allChannelMosaicData[cid] = bytesToMosaicData(mosaicBytes);
+                                offset += 1 + singleChannelLength;
+                            }
+
+                            if (allChannelMosaicData[channelId]) {
+                                mosaicData = [...allChannelMosaicData[channelId]];
+                            } else {
+                                mosaicData = [];
+                            }
+                            updateGridDisplay();
+                            return;
+                        }
+                    }
+                    mosaicData = [];
+                    updateGridDisplay();
+                } catch (e) {
+                    console.error('Mosaic fetch error:', e);
+                    mosaicData = [];
+                    updateGridDisplay();
+                }
+            }
+
+            function bytesToMosaicData(bytes) {
+                const result = [];
+                for (let i = 0; i < bytes.length; i++) {
+                    const byte = bytes[i];
+                    for (let bit = 0; bit < 8; bit++) {
+                        if ((byte >> (7 - bit)) & 1) {
+                            const cellIndex = i * 8 + bit;
+                            const row = Math.floor(cellIndex / gridColumns);
+                            const col = cellIndex % gridColumns;
+                            result.push({
+                                x: col * gridSize,
+                                y: row * gridSize,
+                                type: 'brush'
+                            });
+                        }
+                    }
+                }
+                return result;
+            }
+
+            $player.addEventListener('click', async function () {
+                const url = await fetchStream();
+                if (url) {
+                    const playUrl = url.replace('http', 'ws');
+                    jessibuca.play(playUrl);
+                    $player.style.display = 'none';
+                    $pause.style.display = 'inline-block';
+                    setStatus('Playing...');
+
+                    await fetchMosaic();
+                    if (isVideoReady && isMosaicEnabled) {
+                         applyMosaicToVideo();
+                    }
+                }
+            });
+
+            $pause.addEventListener('click', function () {
+                $player.style.display = 'inline-block';
+                $pause.style.display = 'none';
+                jessibuca.pause();
+                setStatus('Paused');
+            });
+
+            $saveMosaic.addEventListener('click', async function () {
+                const token = $token.value.trim();
+                const deviceId = $deviceId.value.trim();
+                const channelId = parseInt($channelId.value);
+                const baseUrl = getBaseUrl();
+
+                if (!token || !deviceId) {
+                    setMosaicStatus('Error: Please provide Token and Device ID', true);
+                    return;
+                }
+
+                setMosaicStatus('Saving Settings...');
+                $saveMosaic.disabled = true;
+                $saveMosaic.innerText = 'Saving...';
+
+                try {
+                    allChannelMosaicData[channelId] = [...mosaicData];
+
+                    const validChannelIds = Object.keys(allChannelMosaicData)
+                        .map(Number)
+                        .filter((id) => {
+                            const data = allChannelMosaicData[id];
+                            return data && data.length > 0;
+                        });
+
+                    const count = validChannelIds.length;
+                    const singleChannelLength = 288;
+                    const totalSize = 1 + (1 + singleChannelLength) * count;
+                    const aggregatedData = new Uint8Array(totalSize);
+
+                    aggregatedData[0] = count;
+                    let offset = 1;
+
+                    validChannelIds.forEach((id) => {
+                        const data = allChannelMosaicData[id];
+                        aggregatedData[offset] = id;
+                        const channelBytes = mosaicDataToBytes(data);
+                        aggregatedData.set(channelBytes, offset + 1);
+                        offset += 1 + singleChannelLength;
+                    });
+
+                    let bodyData = Array.from(aggregatedData);
+                    const response = await fetch(`${baseUrl}/v2/openapi/device/expand/save/channel/mosaic`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: token
+                        },
+                        body: JSON.stringify({
+                            deviceId: deviceId,
+                            channelMosaic: bodyData
+                        })
+                    });
+
+                    const res = await response.json();
+                    if (res.code === 0) {
+                        setMosaicStatus('Saved successfully!');
+                        setTimeout(() => { if ($mosaicStatus.innerText === 'Saved successfully!') setMosaicStatus(''); }, 3000);
+                    } else {
+                        setMosaicStatus('Save failed: ' + (res.msg || 'Unknown error'), true);
+                    }
+                } catch (error) {
+                    console.error(error);
+                    setMosaicStatus('Save failed: Cannot connect to server', true);
+                } finally {
+                    $saveMosaic.disabled = false;
+                    $saveMosaic.innerText = 'Save Settings';
+                }
+            });
+        </script>
+    </body>
+</html>
