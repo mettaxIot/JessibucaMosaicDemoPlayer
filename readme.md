@@ -1,16 +1,17 @@
 <!--
  * @Author: “xululu”
  * @Date: 2026-04-10 17:48:31
- * @LastEditTime: 2026-04-10 17:48:33
- * @LastEditors: “xululu”
- * @Description: 
+ * @LastEditTime: 2026-04-29 15:14:55
+ * @LastEditors: “xululu” ”xdzhxyzijk@163.com“
+ * @Description:
 -->
+
 # Jessibuca Mosaic Plugin Demo
 
 ## Key Features
 
--   **Interactive Editor Grid**: Provides a robust 64x36 grid-mapping tool, allowing users to draw (`Brush`) or remove (`Eraser`) censoring fields specifically modeled for IoT device parameters.
--   **Binary Configurations**: Translates visual pixel patterns into deeply compressed aggregate Byte arrays tailored precisely for multiplex IoT channels.
+- **Interactive Editor Grid**: Provides a robust 64x36 grid-mapping tool, allowing users to draw (`Brush`) or remove (`Eraser`) censoring fields specifically modeled for IoT device parameters.
+- **Binary Configurations**: Translates visual pixel patterns into deeply compressed aggregate Byte arrays tailored precisely for multiplex IoT channels.
 
 ---
 
@@ -53,6 +54,6 @@ If you encounter CORS (Cross-Origin Resource Sharing) issues during local develo
 
 You can install a CORS-altering extension from the Chrome Web Store such as [Allow CORS: Access-Control-Allow-Origin](https://chrome.google.com/webstore/detail/allow-cors:-access-control/lhobafahddgcelffkeicbaginigeejlf).
 
--   Click the extension to toggle it **ON** during the period you debug `mosaic-demo.html`.
--   It will natively intercept request queries and inject proper origin/allow headers into the API's server responses.
-    _(Warning: Make sure to toggle this OFF once you finish working for standard online security)._
+- Click the extension to toggle it **ON** during the period you debug `mosaic-demo.html`.
+- It will natively intercept request queries and inject proper origin/allow headers into the API's server responses.
+  _(Warning: Make sure to toggle this OFF once you finish working for standard online security)._
