@@ -8,6 +8,16 @@
 
 # Jessibuca Mosaic Plugin Demo
 
+[English](./README.md) | [中文](./docs/README.zh-CN.md)
+
+## Documentation
+
+- [INTEGRATION.md](./docs/INTEGRATION.md) - Jessibuca Mosaic Plugin Frontend Integration Guide
+- [Jessibuca Mosaic Plugin Frontend Integration Guide.md](./docs/Jessibuca%20Mosaic%20Plugin%20Frontend%20Integration%20Guide.md) - Jessibuca Mosaic Plugin Frontend Integration Guide (Copy)
+- [H265_1080P_FIRST_FRAME_COMPATIBILITY.md](./docs/H265_1080P_FIRST_FRAME_COMPATIBILITY.md) - H.265 1080P Live Stream First-Frame Gray/Corrupted Screen Compatibility
+
+---
+
 ## Key Features
 
 - **Interactive Editor Grid**: Provides a robust 64x36 grid-mapping tool, allowing users to draw (`Brush`) or remove (`Eraser`) censoring fields specifically modeled for IoT device parameters.
@@ -17,7 +27,7 @@
 
 ## Usage Guide
 
-1. **Configure Parameters**: In the bottom panel, enter the target **Server URL**, your authorization **Token**, **Device ID**, and the target **Channel ID** (1-12) that you want to configure.
+1. **Configure Parameters**: In the bottom panel, enter the target **Server URL**, your authorization **Access Token**, **Device ID**, **Channel ID**, **Stream Type**, and **Loading Delay (ms)** (first-frame hiding delay, default `1000ms`).
 2. **Start Playback**: Click the **"Play Video"** button. The player will establish a connection to the provided video stream interface.
 3. **Auto-Fetch Mosaics**: Once the video stream successfully starts, the demo will automatically fetch the latest mosaic configuration from the server and accurately reflect the bounds both onto the visual editor grid and over the live video player.
 4. **Draw and Edit**: Select the `Brush`, `Eraser`, `Fill All`, or `Clear All` tools to construct your targeted block mapping. You can draw directly on the grid to add privacy censoring.

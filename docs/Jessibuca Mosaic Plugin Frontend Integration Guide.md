@@ -1,4 +1,6 @@
-# Jessibuca Mosaic Plugin Frontend Integration Guide 
+# Jessibuca Mosaic Plugin Frontend Integration Guide
+
+[English](./Jessibuca%20Mosaic%20Plugin%20Frontend%20Integration%20Guide.md) | [中文](./INTEGRATION.zh-CN.md)
 
 > This document is for **frontend developers** integrating our `jessibuca-mosaic-plugin.js` and directly calling our platform APIs to fetch and save mosaic configurations. **You do not need to develop your own backend** – just use our provided endpoints.
 

@@ -159,21 +159,38 @@
             }
 
             #container {
+                position: relative;
                 background: #000;
                 width: 100%;
                 aspect-ratio: 16 / 9;
             }
 
+            #container.is-hiding-first-frame canvas,
+            #container.is-hiding-first-frame video {
+                opacity: 0 !important;
+            }
+
+            #container.is-hiding-first-frame .jessibuca-loading {
+                display: flex !important;
+            }
+
             .controls-panel {
                 padding: 1rem;
                 display: grid;
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
                 gap: 1rem;
+            }
+
+            .span-3 {
+                grid-column: span 3;
             }
 
             @media (max-width: 768px) {
                 .controls-panel {
                     grid-template-columns: 1fr;
+                }
+                .span-3 {
+                    grid-column: span 1;
                 }
                 .content-wrapper {
                     flex-direction: column;
@@ -196,7 +213,8 @@
                 color: var(--text-muted);
             }
 
-            .input-group input {
+            .input-group input,
+            .input-group select {
                 background: var(--bg-dark);
                 border: 1px solid #334155;
                 padding: 0.625rem;
@@ -207,7 +225,8 @@
                 transition: border-color 0.2s;
             }
 
-            .input-group input:focus {
+            .input-group input:focus,
+            .input-group select:focus {
                 border-color: var(--primary-color);
             }
 
@@ -339,20 +358,16 @@
                 </div>
 
                 <div class="controls-panel">
-                    <div
-                        class="input-group"
-                        style="grid-column: 1 / -1">
-                        <label>Server URL (e.g. https://www.mettaxiot.com)</label>
+                    <div class="input-group">
+                        <label>Server URL</label>
                         <input
                             id="serverUrl"
                             type="text"
-                            placeholder="Enter server URL..."
+                            placeholder="e.g. https://www.mettaxiot.com..."
                             value="" />
                     </div>
 
-                    <div
-                        class="input-group"
-                        style="grid-column: 1 / -1">
+                    <div class="input-group span-3">
                         <label>Access Token</label>
                         <input
                             id="token"
@@ -380,6 +395,25 @@
                             max="32" />
                     </div>
 
+                    <div class="input-group">
+                        <label>Stream Type</label>
+                        <select id="bitstreamType">
+                            <option value="0" selected>Main Stream (0)</option>
+                            <option value="1">Sub Stream (1)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Loading Delay (ms)</label>
+                        <select id="loadingDelay">
+                            <option value="0">0</option>
+                            <option value="300">300</option>
+                            <option value="500">500</option>
+                            <option value="1000" selected>1000</option>
+                            <option value="1500">1500</option>
+                        </select>
+                    </div>
+
                 </div>
 
                 <div class="status-bar" style="align-items: center; display: flex; gap: 15px;">
@@ -400,6 +434,8 @@
             var $token = document.getElementById('token');
             var $deviceId = document.getElementById('deviceId');
             var $channelId = document.getElementById('channelId');
+            var $bitstreamType = document.getElementById('bitstreamType');
+            var $loadingDelay = document.getElementById('loadingDelay');
             var $container = document.getElementById('container');
             var $status = document.getElementById('status');
             var $videoInfo = document.getElementById('video-info');
@@ -427,6 +463,38 @@
             var gridRows = 36;
             var gridSize = 8;
             var isVideoReady = false;
+            var hidingFirstFrame = false;
+            var firstFrameTimer = null;
+
+            function getLoadingDelayMs() {
+                const raw = parseInt($loadingDelay.value, 10);
+                return Number.isNaN(raw) ? 1000 : Math.max(0, raw);
+            }
+
+            function clearFirstFrameTimer() {
+                if (firstFrameTimer) {
+                    clearTimeout(firstFrameTimer);
+                    firstFrameTimer = null;
+                }
+            }
+
+            function setHidingFirstFrame(hiding) {
+                hidingFirstFrame = hiding;
+                $container.classList.toggle('is-hiding-first-frame', hiding);
+            }
+
+            function scheduleRevealAfterFirstFrame() {
+                clearFirstFrameTimer();
+                const delay = getLoadingDelayMs();
+                if (delay <= 0) {
+                    setHidingFirstFrame(false);
+                    return;
+                }
+                firstFrameTimer = setTimeout(() => {
+                    firstFrameTimer = null;
+                    setHidingFirstFrame(false);
+                }, delay);
+            }
 
             function setStatus(msg, isError = false) {
                 if (!$status) return;
@@ -641,6 +709,8 @@
             }
 
             function initPlayer() {
+                clearFirstFrameTimer();
+                setHidingFirstFrame(false);
                 if (jessibuca) {
                     jessibuca.destroy();
                 }
@@ -693,7 +763,19 @@
 
                 jessibuca.on('error', function (error) {
                     console.error('Jessibuca error:', error);
+                    clearFirstFrameTimer();
+                    setHidingFirstFrame(false);
                     setStatus('Player error: ' + error, true);
+                });
+
+                jessibuca.on('timeout', function () {
+                    clearFirstFrameTimer();
+                    setHidingFirstFrame(false);
+                });
+
+                jessibuca.on('loadingTimeout', function () {
+                    clearFirstFrameTimer();
+                    setHidingFirstFrame(false);
                 });
 
                 jessibuca.on('loading', function (isLoading) {
@@ -710,12 +792,17 @@
 
                 jessibuca.on('start', function() {
                     isVideoReady = true;
+                    if (hidingFirstFrame) {
+                        scheduleRevealAfterFirstFrame();
+                    }
                     if (isMosaicEnabled && mosaicData && mosaicData.length > 0) {
                         applyMosaicToVideo();
                     }
                 });
 
                 jessibuca.on('pause', function() {
+                    clearFirstFrameTimer();
+                    setHidingFirstFrame(false);
                     isVideoReady = false;
                     if (jessibuca && jessibuca.setMosaic) jessibuca.setMosaic(null);
                 });
@@ -801,7 +888,7 @@
                         body: JSON.stringify({
                             deviceId: deviceId,
                             channelId: channelId,
-                            bitstreamType: 0
+                            bitstreamType: parseInt($bitstreamType.value, 10)
                             // nodeValue: channelId
                         })
                     });
@@ -909,6 +996,8 @@
                 const url = await fetchStream();
                 if (url) {
                     const playUrl = url.replace('http', 'ws');
+                    clearFirstFrameTimer();
+                    setHidingFirstFrame(getLoadingDelayMs() > 0);
                     jessibuca.play(playUrl);
                     $player.style.display = 'none';
                     $pause.style.display = 'inline-block';
@@ -922,6 +1011,8 @@
             });
 
             $pause.addEventListener('click', function () {
+                clearFirstFrameTimer();
+                setHidingFirstFrame(false);
                 $player.style.display = 'inline-block';
                 $pause.style.display = 'none';
                 jessibuca.pause();
