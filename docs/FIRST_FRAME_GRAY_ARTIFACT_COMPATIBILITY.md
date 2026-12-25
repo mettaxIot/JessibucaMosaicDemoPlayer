@@ -1,10 +1,10 @@
-# H.265 1080P Live Stream First-Frame Gray/Corrupted Screen Compatibility
+# Compatibility Solution for First-Frame Gray / Corrupted Screen
 
-[English](./H265_1080P_FIRST_FRAME_COMPATIBILITY.md) | [中文](./H265_1080P_FIRST_FRAME_COMPATIBILITY.zh-CN.md)
+[English](./FIRST_FRAME_GRAY_ARTIFACT_COMPATIBILITY.md) | [中文](./FIRST_FRAME_GRAY_ARTIFACT_COMPATIBILITY.zh-CN.md)
 
 ## Background
 
-When playing **H.265 1080P** live streams (especially high-bitrate main streams), some devices may briefly display a **gray or corrupted (artifacted) frame** during the first few hundred milliseconds of decoding and rendering before returning to normal.
+When playing high-resolution live streams (especially high-bitrate main streams), some devices may occasionally experience a brief **gray or corrupted (artifacted) frame** during the first few hundred milliseconds of decoding and rendering before returning to normal.
 
 ## Root Causes
 

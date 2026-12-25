@@ -18,7 +18,7 @@
 
 ### Extensions & Compatibility
 
-- [H265_1080P_FIRST_FRAME_COMPATIBILITY.md](./docs/H265_1080P_FIRST_FRAME_COMPATIBILITY.md) - H.265 1080P Live Stream First-Frame Gray/Corrupted Screen Compatibility
+- [FIRST_FRAME_GRAY_ARTIFACT_COMPATIBILITY.md](./docs/FIRST_FRAME_GRAY_ARTIFACT_COMPATIBILITY.md) - Compatibility Solution for First-Frame Gray / Corrupted Screen (Live Stream)
 
 ---
 

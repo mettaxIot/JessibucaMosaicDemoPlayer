@@ -1,10 +1,10 @@
-# 关于 H265 1080P 直播首帧灰屏问题兼容
+# 针对直播首帧灰屏/花屏的兼容方案
 
-[English](./H265_1080P_FIRST_FRAME_COMPATIBILITY.md) | [中文](./H265_1080P_FIRST_FRAME_COMPATIBILITY.zh-CN.md)
+[English](./FIRST_FRAME_GRAY_ARTIFACT_COMPATIBILITY.md) | [中文](./FIRST_FRAME_GRAY_ARTIFACT_COMPATIBILITY.zh-CN.md)
 
 ## 问题背景
 
-在播放 **H265 1080P** 直播流（尤其是高码率主码流）时，部分设备在刚起播解码渲染的前几百毫秒内，画面可能短暂出现**灰屏或花屏**，随后恢复正常。
+在播放高分辨率直播流（尤其是高码率主码流）时，部分设备在刚起播解码渲染的前几百毫秒内，画面偶尔会短暂出现**灰屏或花屏**，随后恢复正常。
 
 ## 出现原因
 
