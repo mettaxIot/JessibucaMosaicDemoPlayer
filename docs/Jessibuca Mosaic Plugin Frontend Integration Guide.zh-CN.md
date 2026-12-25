@@ -1,6 +1,6 @@
 # Jessibuca 马赛克插件前端集成指南
 
-[English](./INTEGRATION.md) | [中文](./INTEGRATION.zh-CN.md)
+[English](./Jessibuca%20Mosaic%20Plugin%20Frontend%20Integration%20Guide.md) | [中文](./Jessibuca%20Mosaic%20Plugin%20Frontend%20Integration%20Guide.zh-CN.md)
 
 > 本文档面向需要集成 `jessibuca-mosaic-plugin.js` 并直接调用平台接口获取/保存马赛克配置的**前端开发者**。**无需自行开发后端服务**，直接使用平台提供的接口即可。
 

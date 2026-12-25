@@ -4,9 +4,12 @@
 
 ## 文档目录
 
-- [INTEGRATION.zh-CN.md](./INTEGRATION.zh-CN.md) - Jessibuca 马赛克插件前端集成指南（中文）
-- [INTEGRATION.md](./INTEGRATION.md) - Jessibuca Mosaic Plugin Frontend Integration Guide（英文原版）
-- [Jessibuca Mosaic Plugin Frontend Integration Guide.md](./Jessibuca%20Mosaic%20Plugin%20Frontend%20Integration%20Guide.md) - Jessibuca 马赛克插件前端集成指南（英文副本）
+### 集成指南
+
+- [Jessibuca Mosaic Plugin Frontend Integration Guide.zh-CN.md](./Jessibuca%20Mosaic%20Plugin%20Frontend%20Integration%20Guide.zh-CN.md) - Jessibuca 马赛克插件前端集成指南（接口说明、数据格式与完整代码示例）
+
+### 扩展与兼容性
+
 - [H265_1080P_FIRST_FRAME_COMPATIBILITY.zh-CN.md](./H265_1080P_FIRST_FRAME_COMPATIBILITY.zh-CN.md) - 关于 H265 1080P 直播首帧灰屏问题兼容方案
 
 ---

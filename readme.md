@@ -12,8 +12,12 @@
 
 ## Documentation
 
-- [INTEGRATION.md](./docs/INTEGRATION.md) - Jessibuca Mosaic Plugin Frontend Integration Guide
-- [Jessibuca Mosaic Plugin Frontend Integration Guide.md](./docs/Jessibuca%20Mosaic%20Plugin%20Frontend%20Integration%20Guide.md) - Jessibuca Mosaic Plugin Frontend Integration Guide (Copy)
+### Integration Guides
+
+- [Jessibuca Mosaic Plugin Frontend Integration Guide.md](./docs/Jessibuca%20Mosaic%20Plugin%20Frontend%20Integration%20Guide.md) - Jessibuca Mosaic Plugin Frontend Integration Guide (API usage, data format & code examples)
+
+### Extensions & Compatibility
+
 - [H265_1080P_FIRST_FRAME_COMPATIBILITY.md](./docs/H265_1080P_FIRST_FRAME_COMPATIBILITY.md) - H.265 1080P Live Stream First-Frame Gray/Corrupted Screen Compatibility
 
 ---
